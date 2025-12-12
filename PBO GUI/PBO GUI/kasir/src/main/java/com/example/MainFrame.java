@@ -8,63 +8,66 @@ import java.util.Map;
 public class MainFrame extends JFrame {
     private JPanel mainPanel;
     private CardLayout cardLayout;
-    
-    // POLYMORPHISM: Map menyimpan 'BasePage', tapi isinya bisa MasterPanel, RefillPanel, dll.
-    private Map<String, BasePage> pages; 
+    private Map<String, BasePage> pages;
 
     public MainFrame() {
-        setTitle("Sistem Toko Java OOP");
-        setSize(900, 600);
+        setTitle("Sistem Toko & Kasir Java OOP");
+        setSize(1000, 650); 
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
+        // Menggunakan BorderLayout
         setLayout(new BorderLayout());
 
-        // Init Collection
+        // --- 1. SETUP PANEL KONTEN (TENGAH) ---
         pages = new HashMap<>();
         cardLayout = new CardLayout();
         mainPanel = new JPanel(cardLayout);
 
-        // Menambahkan Halaman (Objek anak dimasukkan ke variabel induk/interface)
+        // Menambahkan Halaman-halaman
+        addPage("transaksi", new TransaksiPanel()); // Halaman Kasir (Pastikan file TransaksiPanel.java sudah ada)
         addPage("master", new MasterPanel());
-        addPage("refill", new RefillPanel()); // Asumsi RefillPanel sudah diupdate extends BasePage
-        addPage("history", new HistoryPanel()); // Asumsi HistoryPanel sudah diupdate extends BasePage
+        addPage("refill", new RefillPanel());
+        addPage("history", new HistoryPanel());
 
         add(mainPanel, BorderLayout.CENTER);
 
-        // Panel Menu Samping
-        JPanel menuPanel = new JPanel(new GridLayout(3, 1, 5, 5));
-        menuPanel.setPreferredSize(new Dimension(200, 0));
+        // --- 2. SETUP PANEL MENU (ATAS) ---
+        // Ganti GridLayout menjadi (1 baris, 4 kolom) agar menyamping
+        JPanel menuPanel = new JPanel(new GridLayout(1, 4, 10, 10)); 
         
+        // Atur tinggi menu menjadi 60 pixel, lebar mengikuti layar (0)
+        menuPanel.setPreferredSize(new Dimension(0, 60)); 
+        menuPanel.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5)); // Memberi jarak pinggir
+
+        // Membuat Tombol Menu
+        createMenuButton(menuPanel, "Kasir (Jual)", "transaksi");
         createMenuButton(menuPanel, "Master Data", "master");
         createMenuButton(menuPanel, "Refill Stok", "refill");
-        createMenuButton(menuPanel, "History", "history");
+        createMenuButton(menuPanel, "History Log", "history");
 
-        add(menuPanel, BorderLayout.WEST);
+        // POSISI DIUBAH KE ATAS (NORTH)
+        add(menuPanel, BorderLayout.NORTH);
     }
 
-    // Helper untuk menambah halaman ke map dan panel
     private void addPage(String key, BasePage page) {
         pages.put(key, page);
         mainPanel.add(page, key);
     }
 
-    // Helper membuat tombol menu
     private void createMenuButton(JPanel panel, String label, String key) {
         JButton btn = new JButton(label);
+        btn.setFont(new Font("Arial", Font.BOLD, 12)); // Ukuran font disesuaikan
+        btn.setFocusPainted(false); // Menghilangkan garis fokus agar lebih bersih
         btn.addActionListener(e -> {
-            // POLYMORPHISM in Action:
-            // Kita tidak perlu tahu ini MasterPanel atau HistoryPanel.
-            // Kita cukup panggil .refreshData(), dan Java akan menjalankan method yang sesuai dengan objek aslinya.
             BasePage selectedPage = pages.get(key);
             if (selectedPage != null) {
-                selectedPage.refreshData(); // Method Overriding dipanggil disini
+                selectedPage.refreshData(); // Refresh data saat pindah
             }
             cardLayout.show(mainPanel, key);
         });
         panel.add(btn);
     }
 
-    // Tambahkan ini di dalam class MainFrame, sebelum kurung tutup terakhir '}'
     public static void main(String[] args) {
         try {
             UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
@@ -75,4 +78,3 @@ public class MainFrame extends JFrame {
         });
     }
 }
-
